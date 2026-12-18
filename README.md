@@ -6,26 +6,43 @@ Zero-dependency encrypted Windows CLI/TUI password manager with a red/white term
 
 ## Menu
 
+```text
   [1] List
   [2] Add password
   [3] Delete password
   [4] Change Master Password
   [0] Exit
+```
 
 ## Install & Uninstall
 
-git clone https://github.com/angro-raja/local-pwd-manager.git "%USERPROFILE%\.local-pwd-manager\src"
-powershell -ExecutionPolicy Bypass -File "%USERPROFILE%\.local-pwd-manager\src\install.ps1"
+### Install
 
-powershell -ExecutionPolicy Bypass -File "%USERPROFILE%\.local-pwd-manager\src\uninstall.ps1"
-powershell -ExecutionPolicy Bypass -File "%USERPROFILE%\.local-pwd-manager\src\uninstall.ps1" -PurgeVault
+```powershell
+git clone https://[github.com/angro-raja/local-pwd-manager.git](https://github.com/angro-raja/local-pwd-manager.git) "C:\Users\user\.local-pwd-manager\src"
+powershell -ExecutionPolicy Bypass -File "C:\Users\user\.local-pwd-manager\src\install.ps1"
+```
+
+### Uninstall
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "C:\Users\user\.local-pwd-manager\src\uninstall.ps1"
+```
+
+### Uninstall and wipe vault
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "C:\Users\user\.local-pwd-manager\src\uninstall.ps1" -PurgeVault
+```
 
 ## Usage
 
+```cmd
 pwdmanager
 pwdmanager add github user@example.com
 pwdmanager copy github --seconds 15
 pwdmanager passwd
+```
 
 ## Storage
 
