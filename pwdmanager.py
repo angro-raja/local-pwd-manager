@@ -13,10 +13,8 @@ import sys
 import threading
 import time
 
-VAULT_PATH = os.getenv(
-    "LOCAL_PWD_VAULT",
-    os.path.join(os.path.expanduser("~"), ".local-pwd-manager", "vault.pw"),
-)
+BASE_DIR = os.path.join(os.path.expanduser("~"), ".local-pwd-manager")
+VAULT_PATH = os.getenv("LOCAL_PWD_VAULT", os.path.join(BASE_DIR, "vault.pw"))
 LOCK_PATH = VAULT_PATH + ".lockstate"
 MAGIC_V1, MAGIC_V2 = b"PWV1", b"PWV2"
 ITERS_V1, ITERS_V2 = 390_000, 600_000
@@ -48,11 +46,11 @@ def enable_vt() -> None:
     if os.name == "nt":
         try:
             k32 = ctypes.windll.kernel32
-            for sid in (-11, -12):
-                h = k32.GetStdHandle(sid)
-                m = ctypes.c_ulong()
-                if k32.GetConsoleMode(h, ctypes.byref(m)):
-                    k32.SetConsoleMode(h, m.value | 0x0004)
+            for std_id in (-11, -12):
+                handle = k32.GetStdHandle(std_id)
+                mode = ctypes.c_ulong()
+                if k32.GetConsoleMode(handle, ctypes.byref(mode)):
+                    k32.SetConsoleMode(handle, mode.value | 0x0004)
         except Exception:
             pass
     for s in (sys.stdout, sys.stderr):
@@ -166,7 +164,8 @@ def harden_dir(path: str) -> None:
 def check_lock() -> None:
     if os.path.isfile(LOCK_PATH):
         try:
-            st = json.load(open(LOCK_PATH, encoding="utf-8"))
+            with open(LOCK_PATH, "r", encoding="utf-8") as f:
+                st = json.load(f)
             rem = int(round(float(st.get("until", 0)) - time.time()))
             if rem > 0:
                 raise ValueError(f"Locked for {rem}s due to failed attempts.")
@@ -180,7 +179,8 @@ def fail_lock() -> int:
     fails = 0
     if os.path.isfile(LOCK_PATH):
         try:
-            fails = int(json.load(open(LOCK_PATH, encoding="utf-8")).get("fails", 0))
+            with open(LOCK_PATH, "r", encoding="utf-8") as f:
+                fails = int(json.load(f).get("fails", 0))
         except Exception:
             fails = 0
     fails += 1
@@ -318,7 +318,7 @@ def set_master() -> str:
     check_lock()
     clear_view()
     banner("SETUP")
-    box("SET MASTER PASSWORD", [c("Create a master password (not stored on disk).", W)])
+    box("SET MASTER PASSWORD", [c("First run: create your master password.", W)])
     while True:
         p1 = getpass.getpass(f"\n{c('New master password:', RED + B)} ")
         if not p1:
@@ -458,7 +458,8 @@ def app_loop() -> None:
             save_vault([], m)
         while True:
             clear_view()
-            banner("UNLOCKED")            box(
+            banner("UNLOCKED")
+            box(
                 "MENU",
                 [
                     f"{c('[1]', RED + B)} {c('List', W)}",

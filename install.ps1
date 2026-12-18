@@ -1,14 +1,31 @@
-﻿$ErrorActionPreference = "Stop"
-$src = Split-Path -Parent $MyInvocation.MyCommand.Path
-$dst = Join-Path $env:LOCALAPPDATA "local-pwd-manager"
-New-Item -ItemType Directory -Force -Path $dst | Out-Null
-Copy-Item "$src\pwdmanager.py","$src\pwdmanager.bat" $dst -Force
-$u = [Environment]::GetEnvironmentVariable("Path","User")
-$p = @(); if ($u) { $p = $u.Split(";") | Where-Object { $_.Trim() } }
-if (-not ($p | Where-Object { $_.TrimEnd("\") -ieq $dst.TrimEnd("\") })) {
-  [Environment]::SetEnvironmentVariable("Path", (($p + $dst) -join ";"), "User")
+[CmdletBinding()]
+param([switch]$Quiet)
+$ErrorActionPreference = "Stop"
+
+$srcDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+if (-not $srcDir -or -not (Test-Path $srcDir)) { $srcDir = (Get-Location).Path }
+
+$baseDir = Join-Path $env:USERPROFILE ".local-pwd-manager"
+$destDir = Join-Path $baseDir "bin"
+
+foreach ($f in @("pwdmanager.py", "pwdmanager.bat")) {
+    if (-not (Test-Path (Join-Path $srcDir $f))) { throw "Missing file: $f" }
 }
-if (-not (($env:Path -split ";") | Where-Object { $_.TrimEnd("\") -ieq $dst.TrimEnd("\") })) {
-  $env:Path = "$env:Path;$dst"
+
+New-Item -ItemType Directory -Force -Path $destDir | Out-Null
+Copy-Item (Join-Path $srcDir "pwdmanager.py") (Join-Path $destDir "pwdmanager.py") -Force
+Copy-Item (Join-Path $srcDir "pwdmanager.bat") (Join-Path $destDir "pwdmanager.bat") -Force
+
+$destNorm = $destDir.TrimEnd("\")
+$userParts = @(([Environment]::GetEnvironmentVariable("Path", "User") -split ";") | Where-Object { $_.Trim() -ne "" })
+if (-not ($userParts | Where-Object { $_.TrimEnd("\") -ieq $destNorm })) {
+    [Environment]::SetEnvironmentVariable("Path", (($userParts + $destDir) -join ";"), "User")
 }
-Write-Output "Installed pwdmanager to $dst"
+if (-not (($env:Path -split ";") | Where-Object { $_.TrimEnd("\") -ieq $destNorm })) {
+    $env:Path = "$env:Path;$destDir"
+}
+
+if (-not $Quiet) {
+    Write-Output "[OK] Installed -> $destDir"
+    Write-Output "[INFO] Open a new CMD window and run: pwdmanager"
+}

@@ -1,9 +1,23 @@
-﻿$ErrorActionPreference = "Stop"
-$dst = Join-Path $env:LOCALAPPDATA "local-pwd-manager"
-$u = [Environment]::GetEnvironmentVariable("Path","User")
-if ($u) {
-  $p = $u.Split(";") | Where-Object { $_.Trim() -and $_.TrimEnd("\") -ine $dst.TrimEnd("\") }
-  [Environment]::SetEnvironmentVariable("Path", ($p -join ";"), "User")
+[CmdletBinding()]
+param([switch]$PurgeVault, [switch]$Quiet)
+$ErrorActionPreference = "Stop"
+
+$baseDir = Join-Path $env:USERPROFILE ".local-pwd-manager"
+$destDir = Join-Path $baseDir "bin"
+$destNorm = $destDir.TrimEnd("\")
+
+$userParts = @(([Environment]::GetEnvironmentVariable("Path", "User") -split ";") | Where-Object {
+    $_.Trim() -ne "" -and $_.TrimEnd("\") -ine $destNorm
+})
+[Environment]::SetEnvironmentVariable("Path", ($userParts -join ";"), "User")
+$env:Path = ((($env:Path -split ";") | Where-Object {
+    $_.Trim() -ne "" -and $_.TrimEnd("\") -ine $destNorm
+}) -join ";")
+
+if (Test-Path $destDir) { Remove-Item $destDir -Recurse -Force }
+if ($PurgeVault -and (Test-Path $baseDir)) { Remove-Item $baseDir -Recurse -Force }
+
+if (-not $Quiet) {
+    Write-Output "[OK] Uninstalled -> $destDir"
+    if (-not $PurgeVault) { Write-Output "[INFO] Vault kept in $baseDir (use -PurgeVault to remove all)." }
 }
-if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
-Write-Output "Uninstalled pwdmanager."
