@@ -63,7 +63,7 @@ Running `pwdmanager` with no arguments opens the menu:
 ### Install (from cloned repo or temp folder)
 
 ```powershell
-git clone [https://github.com/angro-raja/local-pwd-manager.git](https://github.com/angro-raja/local-pwd-manager.git) "$env:TEMP\local-pwd-manager"
+git clone https://github.com/angro-raja/local-pwd-manager.git "$env:TEMP\local-pwd-manager"
 powershell -ExecutionPolicy Bypass -File "$env:TEMP\local-pwd-manager\install.ps1"
 ```
 
