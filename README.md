@@ -18,7 +18,7 @@ Zero-dependency encrypted Windows CLI/TUI password manager with a red/white term
 
 ```powershell
 $src = "$env:USERPROFILE\.local-pwd-manager\src"
-if (Test-Path $src) { Remove-Item$src -Recurse -Force }
+if (Test-Path $src) { Remove-Item $src -Recurse -Force }
 git clone https://github.com/angro-raja/local-pwd-manager.git "$src"
 powershell -ExecutionPolicy Bypass -File "$src\install.ps1"
 ```
