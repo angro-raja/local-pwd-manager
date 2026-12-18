@@ -1,6 +1,6 @@
 # local-pwd-manager (pwdmanager)
 
-Zero-dependency encrypted Windows CLI/TUI password manager with a red/white terminal UI, per-action master password prompts, PWV2 (PBKDF2-HMAC-SHA256 600k + HMAC-SHA256) encryption, .lockstate backoff, and hidden clipboard copy with 15s auto-clear.
+Zero-dependency encrypted Windows CLI/TUI password manager with a red/white terminal UI, per-action master password prompts, PWV2 encryption, .lockstate backoff, and hidden clipboard copy with 15s auto-clear.
 
 ![pwdmanager UI](assets/ui-preview.png)
 
@@ -14,25 +14,27 @@ Zero-dependency encrypted Windows CLI/TUI password manager with a red/white term
   [0] Exit
 ```
 
-## Install & Uninstall
-
-### Install
+## Install
 
 ```powershell
-git clone https://[github.com/angro-raja/local-pwd-manager.git](https://github.com/angro-raja/local-pwd-manager.git) "C:\Users\user\.local-pwd-manager\src"
-powershell -ExecutionPolicy Bypass -File "C:\Users\user\.local-pwd-manager\src\install.ps1"
+$src = "$env:USERPROFILE\.local-pwd-manager\src"
+if (Test-Path $src) { Remove-Item$src -Recurse -Force }
+git clone https://github.com/angro-raja/local-pwd-manager.git "$src"
+powershell -ExecutionPolicy Bypass -File "$src\install.ps1"
 ```
 
-### Uninstall
+## Uninstall
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "C:\Users\user\.local-pwd-manager\src\uninstall.ps1"
+$src = "$env:USERPROFILE\.local-pwd-manager\src"
+powershell -ExecutionPolicy Bypass -File "$src\uninstall.ps1"
 ```
 
-### Uninstall and wipe vault
+## Uninstall and wipe vault
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "C:\Users\user\.local-pwd-manager\src\uninstall.ps1" -PurgeVault
+$src = "$env:USERPROFILE\.local-pwd-manager\src"
+powershell -ExecutionPolicy Bypass -File "$src\uninstall.ps1" -PurgeVault
 ```
 
 ## Usage
