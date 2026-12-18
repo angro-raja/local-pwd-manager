@@ -458,8 +458,7 @@ def app_loop() -> None:
             save_vault([], m)
         while True:
             clear_view()
-            banner("LOCKED")
-            box(
+            banner("UNLOCKED")            box(
                 "MENU",
                 [
                     f"{c('[1]', RED + B)} {c('List', W)}",
