@@ -2,17 +2,15 @@
 
 Zero-dependency encrypted Windows CLI/TUI password manager with a red/white terminal UI, per-action master password prompts, PWV2 encryption, .lockstate backoff, and hidden clipboard copy with 15s auto-clear.
 
-![pwdmanager UI](assets/ui-preview.png)
+
 
 ## Menu
 
-```text
-  [1] List
-  [2] Add password
-  [3] Delete password
-  [4] Change Master Password
-  [0] Exit
-```
+<img width="1130" height="280" alt="image" src="https://github.com/user-attachments/assets/ed58ad1e-7a20-42b2-87c2-aee132fa4f64" />
+
+## List of passwords + copy (encrypted, hidden)
+<img width="1148" height="360" alt="image" src="https://github.com/user-attachments/assets/9d59ee23-e57d-4911-aa3e-83a48a696689" />
+
 
 ## Install
 
