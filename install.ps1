@@ -2,19 +2,24 @@
 param([switch]$Quiet)
 $ErrorActionPreference = "Stop"
 
-$srcDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-if (-not $srcDir -or -not (Test-Path $srcDir)) { $srcDir = (Get-Location).Path }
-
+$repoRaw = "https://raw.githubusercontent.com/angro-raja/local-pwd-manager/main"
+$srcDir = if ($MyInvocation.MyCommand.Path) { Split-Path -Parent $MyInvocation.MyCommand.Path } else { $null }
 $baseDir = Join-Path $env:USERPROFILE ".local-pwd-manager"
 $destDir = Join-Path $baseDir "bin"
 
-foreach ($f in @("pwdmanager.py", "pwdmanager.bat")) {
-    if (-not (Test-Path (Join-Path $srcDir $f))) { throw "Missing file: $f" }
-}
-
 New-Item -ItemType Directory -Force -Path $destDir | Out-Null
-Copy-Item (Join-Path $srcDir "pwdmanager.py") (Join-Path $destDir "pwdmanager.py") -Force
-Copy-Item (Join-Path $srcDir "pwdmanager.bat") (Join-Path $destDir "pwdmanager.bat") -Force
+
+foreach ($f in @("pwdmanager.py", "pwdmanager.bat")) {
+    $destFile = Join-Path $destDir $f
+    $localFile = if ($srcDir) { Join-Path $srcDir $f } else { $null }
+
+    if ($localFile -and (Test-Path $localFile)) {
+        Copy-Item $localFile $destFile -Force
+    } else {
+        if (-not $Quiet) { Write-Output "[INFO] Downloading $f..." }
+        Invoke-WebRequest -Uri "$repoRaw/$f" -OutFile $destFile -UseBasicParsing
+    }
+}
 
 $destNorm = $destDir.TrimEnd("\")
 $userParts = @(([Environment]::GetEnvironmentVariable("Path", "User") -split ";") | Where-Object { $_.Trim() -ne "" })
@@ -26,6 +31,6 @@ if (-not (($env:Path -split ";") | Where-Object { $_.TrimEnd("\") -ieq $destNorm
 }
 
 if (-not $Quiet) {
-    Write-Output "[OK] Installed -> $destDir"
-    Write-Output "[INFO] Open a new CMD window and run: pwdmanager"
+    Write-Output "[OK] Installed pwdmanager -> $destDir"
+    Write-Output "[INFO] Open a new terminal window and run: pwdmanager"
 }
